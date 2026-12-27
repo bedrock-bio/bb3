@@ -1,0 +1,7 @@
+^LICENSE\.md$
+^\.lintr$
+^\.ruff_cache$
+^src/rust/target$
+^tools/target$
+^tools/vendor\.sh$
+^tools/vendor\.tar\.gz$

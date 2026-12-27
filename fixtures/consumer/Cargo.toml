@@ -1,0 +1,11 @@
+[package]
+name = "consumer"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+bedrock-bio = { path = "../../target/package/bedrock-bio-3.0.0" }
+arrow-array = "60.2"

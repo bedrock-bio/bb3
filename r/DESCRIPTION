@@ -1,0 +1,32 @@
+Package: bedrockbio
+Title: Open-Access Computational Biology Datasets
+Version: 3.0.0
+Authors@R:
+    person(
+      "Liam", "Abbott", , "liam@bedrock.bio", role = c("aut", "cre", "cph")
+    )
+Description: Efficiently access the 'Bedrock Bio' library of open-access
+    computational biology datasets. Lazily query datasets backed by 'DuckDB'
+    and 'Apache Iceberg', with support for predicate pushdown and column
+    projection to the cloud storage backend. This enables quick, iterative
+    access to otherwise massive, unwieldy datasets without downloading them
+    in full. See <https://bedrock.bio> for available datasets and
+    documentation.
+Language: en-US
+License: GPL (>= 3)
+URL: https://bedrock.bio,
+    https://github.com/bedrock-bio/bb3
+BugReports: https://github.com/bedrock-bio/bb3/issues
+Depends: R (>= 4.2)
+Imports:
+    DBI,
+    dbplyr,
+    dplyr,
+    duckdb (>= 2.0.0),
+    jsonlite
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+OS_type: unix
+Encoding: UTF-8
+SystemRequirements: Cargo (>= 1.88), rustc (>= 1.88), tar with xz support

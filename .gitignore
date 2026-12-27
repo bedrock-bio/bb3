@@ -1,0 +1,32 @@
+.DS_Store
+r/.Rhistory
+
+# R CMD check leftovers
+*.Rcheck/
+..Rcheck/
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.Rproj.user
+
+# Local-only (not for the public repo)
+CLAUDE.md
+plans/
+
+/target/
+/r/src/*.o
+/r/src/*.so
+/python/src/bedrock_bio/_native*.so
+/python/src/bedrock_bio/_native*.pyd
+/r/src/rust/target/
+/r/tools/target/
+/r/tools/vendor.tar.gz
+/r/tools/vendor.tar.xz

@@ -1,0 +1,48 @@
+[project]
+name = "bedrock_bio"
+version = "3.0.0"
+description = "Efficiently access the 'Bedrock Bio' library of open-access computational biology datasets."
+readme = "README.md"
+authors = [
+    { name = "Liam Abbott", email = "liam@bedrock.bio" }
+]
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE.md"]
+keywords = ["bioinformatics", "genomics", "datasets", "duckdb", "iceberg"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=2.0.0",
+]
+
+[project.urls]
+Homepage = "https://bedrock.bio"
+Repository = "https://github.com/bedrock-bio/bb3"
+Issues = "https://github.com/bedrock-bio/bb3/issues"
+
+[build-system]
+requires = ["maturin>=1.10,<2"]
+build-backend = "maturin"
+
+[tool.maturin]
+python-source = "src"
+module-name = "bedrock_bio._native"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.2",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["bedrock_bio"]

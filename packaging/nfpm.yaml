@@ -1,0 +1,35 @@
+name: bedrock-bio
+arch: amd64
+platform: linux
+version: ${VERSION}
+maintainer: Liam Abbott <liam@bedrock.bio>
+description: Query Bedrock Bio Open tables with local DuckDB
+homepage: https://bedrock.bio
+license: GPL-3.0-or-later AND MIT
+overrides:
+  archlinux:
+    depends:
+      - ca-certificates
+      - glibc
+      - gcc-libs
+  deb:
+    depends:
+      - ca-certificates
+      - libc6 (>= 2.31)
+      - libstdc++6
+  rpm:
+    depends:
+      - ca-certificates
+      - glibc >= 2.31
+      - libstdc++
+contents:
+  - src: target/release/bb
+    dst: /usr/bin/bb
+    file_info:
+      mode: 0755
+  - src: target/duckdb/libduckdb.so
+    dst: /usr/lib/bedrock-bio/libduckdb.so
+  - src: LICENSE
+    dst: /usr/share/doc/bedrock-bio/LICENSE
+  - src: packaging/LICENSE.duckdb
+    dst: /usr/share/doc/bedrock-bio/LICENSE.duckdb
