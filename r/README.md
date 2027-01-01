@@ -10,7 +10,7 @@ datasets. Tables support predicate pushdown and projection to the cloud
 storage backend, enabling quick, iterative access to otherwise massive,
 unwieldy tables.
 
-## Open preview in 3.0.0
+## Open preview in 0.0.1
 
 These examples use synthetic tables. The live discovery format remains provisional. Run only trusted SELECT statements. SQL runs locally and can access files and the network. Queries return lazy dbplyr tables on one private connection.
 

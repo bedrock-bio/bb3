@@ -48,7 +48,7 @@ jobs:
             pwsh -NoProfile -Command "irm '$PKGS_HOST/install.ps1' | iex"
             cli="$LOCALAPPDATA/bb3/bin/bb3.exe"
           else
-            curl -fsSL "$PKGS_HOST/install.sh" | bash
+            curl -fsSL "$PKGS_HOST/install.sh" | sh
             cli="$HOME/.bb3/bin/bb3"
           fi
           [[ "$("$cli" --version)" == "bb3 $BB3_RUST" ]]

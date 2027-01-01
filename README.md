@@ -22,7 +22,7 @@ Use these commands once packages are published.
 
 | Interface | Command |
 |---|---|
-| CLI on Linux x64 or Apple Silicon | `curl -fsSL https://pkgs.bedrock.bio/install.sh \| bash` |
+| CLI on Linux x64 or Apple Silicon | `curl -fsSL https://pkgs.bedrock.bio/install.sh \| sh` |
 | CLI on Windows x64 (PowerShell) | `irm https://pkgs.bedrock.bio/install.ps1 \| iex` |
 | Python 3.11+ | `pip install bb3` |
 | Rust | `cargo add bb3` with a C++17 compiler |

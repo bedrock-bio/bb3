@@ -30,10 +30,10 @@ jobs:
           fetch-depth: 0
       - id: version
         run: |
-          STABLE=$(git describe --first-parent --tags --abbrev=0 --exclude='*-*' "$GITHUB_SHA^" 2>/dev/null || echo "2.0.0")
+          STABLE=$(git describe --first-parent --tags --abbrev=0 --exclude='*-*' "$GITHUB_SHA^" 2>/dev/null || echo "0.0.0")
           LATEST=$(awk -F'"' '/^version = / {print $2; exit}' Cargo.toml)
 
-          if [[ "$STABLE" == "2.0.0" ]]; then
+          if [[ "$STABLE" == "0.0.0" ]]; then
             COUNT=$(($(git rev-list --first-parent --count "$GITHUB_SHA") - 1))
           else
             COUNT=$(($(git rev-list --first-parent --count "$STABLE..$GITHUB_SHA") - 1))

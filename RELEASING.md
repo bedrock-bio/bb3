@@ -11,8 +11,8 @@ All four interfaces use the name `bb3`. See the [installation commands](README.m
 | Push to a branch other than main, or push a tag | Yes | — | — | — |
 | PR into main | Yes | All | Full | — |
 | Merge to main | Yes | All | Full | Dev |
-| Publish a GitHub prerelease such as `3.0.0-rc.0` | Yes | All | Full | QA |
-| Publish a stable GitHub release such as `3.0.0` | Yes | All | Full | Prod |
+| Publish a GitHub prerelease such as `0.0.1-rc.0` | Yes | All | Full | QA |
+| Publish a stable GitHub release such as `0.0.1` | Yes | All | Full | Prod |
 
 GitHub requires an up-to-date PR with the individual checks below on main. Run the same full suite on the PR, the merged commit and each published release. A tag alone never publishes. Build the merged commit for dev and the tagged commit for QA and prod. Stable builds need their own tests because their version metadata changes.
 
@@ -41,19 +41,19 @@ Keep unit tests with their packages and artifact checks in the [smoke workflow](
 
 ## Versions and promotion
 
-[Version derivation](.github/workflows/bb3.yml#L37) reads the stable target from `workspace.package.version` in the root `Cargo.toml`. CI computes the environment and all package versions once and passes them to the builds and publishers.
+[Version derivation](.github/workflows/bb3.yml#L33) reads the stable target from `workspace.package.version` in the root `Cargo.toml`. CI computes the environment and all package versions once and passes them to the builds and publishers.
 
 The Rust and CLI builds set the workspace version and run `cargo update --workspace` in their checkouts. Python uses `uv version` and R sets `Version` in DESCRIPTION. The CLI and Rust builds share a version.
 
 | Environment | Rust and CLI | Python | R |
 |---|---|---|---|
-| Dev | `3.0.1-dev.1` | `3.0.1.dev1` | `3.0.0.9000.1` |
-| QA | `3.0.1-rc.0` | `3.0.1rc0` | `3.0.0.9001.0` |
-| Prod | `3.0.1` | `3.0.1` | `3.0.1` |
+| Dev | `0.0.1-dev.0` | `0.0.1.dev0` | `0.0.0.9000.0` |
+| QA | `0.0.1-rc.0` | `0.0.1rc0` | `0.0.0.9001.0` |
+| Prod | `0.0.1` | `0.0.1` | `0.0.1` |
 
 - Dev numbering starts at zero on the first main commit after each stable tag. Before the first release, the initial commit is zero. Each first-parent commit advances the counter by one, including a merge commit. A retry of a push uses the tag history through the commit’s parent so tagging the commit itself does not change its dev version.
 - Bump the target in `Cargo.toml` on the first main commit after a stable release to avoid reusing Python and Rust dev versions.
-- R dev and QA versions use the nearest first-parent tag without a hyphen, or `2.0.0` before the first stable tag. R appends the zero-based dev counter after `.9000.` or the RC number after `.9001.`. Keep RC numbers increasing until the next stable tag to avoid reusing an R archive path.
+- R dev and QA versions use the nearest first-parent tag without a hyphen, or `0.0.0` before the first stable tag. R appends the zero-based dev counter after `.9000.` or the RC number after `.9001.`. Keep RC numbers increasing until the next stable tag to avoid reusing an R archive path.
 - For a prerelease, use `<target>-rc.N` and check the prerelease box. For a stable release, use the exact target. CI checks the tag format and target.
 - Before publishing a prerelease, confirm the dev installer checks passed on the chosen main commit. Before publishing stable, confirm the QA installer checks passed for that same commit. CI does not check release history or branch membership.
 

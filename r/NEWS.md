@@ -1,4 +1,4 @@
-# bb3 3.0.0
+# bb3 0.0.1
 
 * Discover Open data with `context()`.
 * Run one trusted local SELECT with `query()` and receive a lazy dbplyr table.
