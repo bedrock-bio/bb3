@@ -326,7 +326,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "bedrock-bio-python"
+name = "bb3-py"
 version = "3.0.0"
 dependencies = [
  "bb3",
@@ -334,7 +334,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "bedrock-bio-r"
+name = "bb3-r"
 version = "3.0.0"
 dependencies = [
  "bb3",

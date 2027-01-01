@@ -2,8 +2,8 @@ TARGET = $(subst 64,x86_64,$(subst 32,i686,$(WIN)))-pc-windows-gnu
 
 TARGET_DIR = ../build/target
 LIBDIR = $(TARGET_DIR)/$(TARGET)/@LIBDIR@
-STATLIB = $(LIBDIR)/libbedrock_bio_r.a
-PKG_LIBS = -L$(LIBDIR) -lbedrock_bio_r -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll -ldbghelp -lsynchronization
+STATLIB = $(LIBDIR)/libbb3_r.a
+PKG_LIBS = -L$(LIBDIR) -lbb3_r -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll -ldbghelp -lsynchronization
 
 all: $(SHLIB)
 

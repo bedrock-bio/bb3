@@ -50,7 +50,7 @@ Cargo fetches missing dependencies. Add `--build` to create an installable binar
 
 Define native functions in [src/rust/src/lib.rs](src/rust/src/lib.rs) with `#[extendr]` and register them in `extendr_module!`. Run `R CMD INSTALL --clean r` from the repository root to regenerate [R/extendr-wrappers.R](R/extendr-wrappers.R). Commit wrapper changes with the Rust bindings. Keep the public R functions in [R/open.R](R/open.R).
 
-The build scripts use the [rextendr 0.5.0 scaffold](https://extendr.rs/development/package-structure/). To refresh it, run `rextendr::update_scaffold(lib_name = "bedrock_bio_r")` from `r/`. Review the changes to `tools/config.R` and both Makevars templates. Preserve the workspace build, platform linker flags and single locked Cargo invocation for the library and wrapper generator. Only scaffold maintenance requires installing rextendr.
+The build scripts use the [rextendr 0.5.0 scaffold](https://extendr.rs/development/package-structure/). To refresh it, run `rextendr::update_scaffold(lib_name = "bb3_r")` from `r/`. Review the changes to `tools/config.R` and both Makevars templates. Preserve the workspace build, platform linker flags and single locked Cargo invocation for the library and wrapper generator. Only scaffold maintenance requires installing rextendr.
 
 ## Dataset Requests
 

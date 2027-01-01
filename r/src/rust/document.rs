@@ -11,7 +11,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         \n\
     ";
     let footer = "# nolint end\n";
-    let wrappers = bedrock_bio_r::get_bb3_metadata()
+    let wrappers = bb3_r::get_bb3_metadata()
         .make_r_wrappers(true, "bb3")
         .map_err(|e| format!("failed to generate wrappers: {e}"))?;
     std::fs::write(wrapper_path, format!("{header}{wrappers}{footer}"))

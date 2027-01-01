@@ -1,7 +1,7 @@
 TARGET_DIR = ../build/target
 LIBDIR = $(TARGET_DIR)/@LIBDIR@
-STATLIB = $(LIBDIR)/libbedrock_bio_r.a
-PKG_LIBS = -L$(LIBDIR) -lbedrock_bio_r `if test "$$(uname)" = Darwin; then echo -Wl,-dead_strip,-exported_symbol,_R_init_bb3; fi`
+STATLIB = $(LIBDIR)/libbb3_r.a
+PKG_LIBS = -L$(LIBDIR) -lbb3_r `if test "$$(uname)" = Darwin; then echo -Wl,-dead_strip,-exported_symbol,_R_init_bb3; fi`
 
 all: $(SHLIB)
 
