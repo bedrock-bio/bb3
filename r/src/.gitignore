@@ -1,0 +1,6 @@
+*.o
+*.so
+*.dll
+Makevars
+Makevars.win
+rust/target/

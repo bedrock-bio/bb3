@@ -4,22 +4,6 @@ use std::sync::Mutex;
 
 static DATABASE: Mutex<Option<Connection>> = Mutex::new(None);
 
-fn classify(e: duckdb::Error, fallback: Error) -> Error {
-    let msg = e.to_string();
-    if msg.starts_with("Catalog Error: Table with name") {
-        return Error::MissingTable;
-    }
-    if msg.starts_with("HTTP Error:") || msg.starts_with("IO Error:") {
-        for code in [429, 502, 503] {
-            if msg.contains(&format!("HTTP {code} ")) {
-                return Error::Service(code);
-            }
-        }
-        return Error::Network;
-    }
-    fallback
-}
-
 self_cell::self_cell! {
     struct Cursor {
         owner: Connection,
@@ -53,9 +37,9 @@ impl Iterator for QueryResult {
                 self.cursor = None;
                 None
             }
-            Err(error) => {
+            Err(_) => {
                 self.cursor = None;
-                Some(Err(classify(error, Error::Sql)))
+                Some(Err(Error::Sql))
             }
         }
     }
@@ -73,8 +57,7 @@ pub fn query(sql: &str) -> Result<QueryResult, Error> {
                 let [extensions, attach] = attachment::setup_sql();
                 db.execute_batch(&extensions)
                     .map_err(|_| Error::Extension)?;
-                db.execute_batch(&attach)
-                    .map_err(|e| classify(e, Error::Network))?;
+                db.execute_batch(&attach).map_err(|_| Error::Attachment)?;
                 root.insert(db)
             }
         };
@@ -89,7 +72,7 @@ fn execute(db: Connection, sql: &str) -> Result<QueryResult, Error> {
         let _ = stmt.stream_arrow([sql])?;
         Ok(stmt)
     })
-    .map_err(|e| classify(e, Error::Sql))?;
+    .map_err(|_: duckdb::Error| Error::Sql)?;
     let schema = cursor.borrow_dependent().schema();
     Ok(QueryResult {
         schema,

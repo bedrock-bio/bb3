@@ -2,22 +2,17 @@
 name = "bedrock-bio-r"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 publish = false
 
 [lib]
-crate-type = ["staticlib"]
+crate-type = ["rlib", "staticlib"]
+
+[[bin]]
+name = "document"
+path = "document.rs"
 
 [dependencies]
-bedrock-bio = { path = "core", default-features = false, features = ["bindings"] }
+bb3 = { path = "../../../rust", default-features = false, features = ["bindings"] }
 extendr-api = "0.9"
-
-[workspace]
-exclude = ["core"]
-default-members = ["."]
-resolver = "3"
-
-[workspace.package]
-version = "3.0.0"
-edition = "2024"
-license = "GPL-3.0-or-later"

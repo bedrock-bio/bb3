@@ -1,0 +1,114 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  version:
+    outputs:
+      ENV: ${{ steps.version.outputs.ENV }}
+      RUST: ${{ steps.version.outputs.RUST }}
+      PYTHON: ${{ steps.version.outputs.PYTHON }}
+      R: ${{ steps.version.outputs.R }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: version
+        run: |
+          STABLE=$(git describe --first-parent --tags --abbrev=0 --exclude='*-*' "$GITHUB_SHA^" 2>/dev/null || echo "2.0.0")
+          LATEST=$(awk -F'"' '/^version = / {print $2; exit}' Cargo.toml)
+
+          if [[ "$STABLE" == "2.0.0" ]]; then
+            COUNT=$(($(git rev-list --first-parent --count "$GITHUB_SHA") - 1))
+          else
+            COUNT=$(($(git rev-list --first-parent --count "$STABLE..$GITHUB_SHA") - 1))
+          fi
+
+          if [[ $GITHUB_REF == refs/heads/main ]]; then
+            echo "ENV=dev" >> "$GITHUB_OUTPUT"
+            echo "RUST=$LATEST-dev.$COUNT" >> "$GITHUB_OUTPUT"
+            echo "PYTHON=$LATEST.dev$COUNT" >> "$GITHUB_OUTPUT"
+            echo "R=$STABLE.9000.$COUNT" >> "$GITHUB_OUTPUT"
+
+          elif [[ "${{ github.event.release.prerelease }}" == true ]]; then
+            [[ "$GITHUB_REF_NAME" == "$LATEST-rc.$COUNT" ]] || exit 1
+
+            echo "ENV=qa" >> "$GITHUB_OUTPUT"
+            echo "RUST=$LATEST-rc.$COUNT" >> "$GITHUB_OUTPUT"
+            echo "PYTHON=${LATEST}rc$COUNT" >> "$GITHUB_OUTPUT"
+            echo "R=$STABLE.9001.$COUNT" >> "$GITHUB_OUTPUT"
+
+          else
+            [[ $GITHUB_REF_NAME == "$LATEST" || $GITHUB_EVENT_NAME != release ]] || exit 1
+
+            echo "ENV=prod" >> "$GITHUB_OUTPUT"
+            echo "RUST=$LATEST" >> "$GITHUB_OUTPUT"
+            echo "PYTHON=$LATEST" >> "$GITHUB_OUTPUT"
+            echo "R=$LATEST" >> "$GITHUB_OUTPUT"
+          fi
+
+  cli:
+    needs: version
+    uses: ./.github/workflows/cli.yml
+    with:
+      version: ${{ needs.version.outputs.RUST }}
+
+  python:
+    needs: version
+    uses: ./.github/workflows/python.yml
+    with:
+      version: ${{ needs.version.outputs.PYTHON }}
+
+  r:
+    needs: version
+    uses: ./.github/workflows/r.yml
+    with:
+      version: ${{ needs.version.outputs.R }}
+
+  rust:
+    needs: version
+    uses: ./.github/workflows/rust.yml
+    with:
+      version: ${{ needs.version.outputs.RUST }}
+
+  smoke:
+    needs: [version, cli, python, r, rust]
+    if: github.ref == 'refs/heads/main' || github.event_name == 'release'
+    uses: ./.github/workflows/smoke.yml
+    with:
+      RUST: ${{ needs.version.outputs.RUST }}
+      PYTHON: ${{ needs.version.outputs.PYTHON }}
+      R: ${{ needs.version.outputs.R }}
+
+  publish:
+    needs: [version, smoke]
+    uses: ./.github/workflows/publish.yml
+    with:
+      ENV: ${{ needs.version.outputs.ENV }}
+      RUST: ${{ needs.version.outputs.RUST }}
+      PYTHON: ${{ needs.version.outputs.PYTHON }}
+      R: ${{ needs.version.outputs.R }}
+
+  verify:
+    needs: [version, publish]
+    uses: ./.github/workflows/verify.yml
+    with:
+      ENV: ${{ needs.version.outputs.ENV }}
+      RUST: ${{ needs.version.outputs.RUST }}
+      PYTHON: ${{ needs.version.outputs.PYTHON }}
+      R: ${{ needs.version.outputs.R }}

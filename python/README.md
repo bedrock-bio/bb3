@@ -1,5 +1,5 @@
 
-# bedrock-bio
+# bb3
 
 Open-Access Computational Biology Datasets
 
@@ -15,12 +15,14 @@ unwieldy tables.
 These examples use synthetic tables. The live discovery format remains provisional. Run only trusted SELECT statements. SQL runs locally and can access files and the network. Use a single SQL statement for joins. Separate calls return lazy DuckDB relations on independent cursors.
 
 ```python
-import bedrock_bio as bb
+import bb3 as bb
 
 bb.context("open.example.genes")
 genes = bb.query("SELECT * FROM open.example.genes")
 genes.filter("taxon_id = 9606").select("id").fetchall()
 ```
+
+Once published to PyPI, install with `pip install bb3`. The prebuilt wheels require no Rust toolchain. Use `pip install --only-binary=bb3 bb3` to prevent a source build.
 
 ## Development build
 

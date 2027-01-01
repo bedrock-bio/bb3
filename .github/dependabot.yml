@@ -1,6 +1,5 @@
 version: 2
 
-# Note: the r/ client (CRAN) has no Dependabot ecosystem support and is intentionally omitted.
 updates:
   - package-ecosystem: uv
     directory: "/python"

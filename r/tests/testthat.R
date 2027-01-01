@@ -1,4 +1,4 @@
 library(testthat)
-library(bedrockbio)
+library(bb3)
 
-test_check("bedrockbio")
+test_check("bb3")

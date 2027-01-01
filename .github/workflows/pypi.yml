@@ -1,0 +1,45 @@
+name: pypi
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.version }}
+  queue: max
+
+env:
+  BB3_VERSION: ${{ inputs.version }}
+  PKGS_HOST: ${{ github.ref == 'refs/heads/main' && 'https://pkgs-dev.bedrock.bio' || contains(github.ref_name, '-rc.') && 'https://pkgs-qa.bedrock.bio' || 'https://pkgs.bedrock.bio' }}
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
+    environment: ${{ github.ref == 'refs/heads/main' && 'testpypi' || 'pypi' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          if [[ $GITHUB_REF_TYPE == tag ]]; then
+            [[ $BB3_VERSION == "${GITHUB_REF_NAME/-rc./rc}" ]]
+          else
+            [[ $BB3_VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+\.dev[0-9]+$ ]]
+          fi
+          archive="$PKGS_HOST/archive/python/$BB3_VERSION"
+          mkdir dist
+          cd dist
+          curl -fsS --retry 3 "$archive/SHA256SUMS" -o ../SHA256SUMS
+          while read -r _ file; do
+            [[ $file == bb3-"$BB3_VERSION"* && $file != */* ]]
+            curl -fsS --retry 3 "$archive/$file" -o "$file"
+          done < ../SHA256SUMS
+          sha256sum --check ../SHA256SUMS
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          repository-url: ${{ github.ref == 'refs/heads/main' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}

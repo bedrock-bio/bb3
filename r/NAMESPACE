@@ -1,3 +1,3 @@
 export(context)
 export(query)
-useDynLib(bedrockbio, .registration = TRUE)
+useDynLib(bb3, .registration = TRUE)

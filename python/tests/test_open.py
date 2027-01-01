@@ -1,7 +1,7 @@
 import pytest
 
-import bedrock_bio as bb
-from bedrock_bio import _native
+import bb3 as bb
+from bb3 import _native
 
 
 def test_open_configuration():
@@ -15,5 +15,9 @@ def test_open_configuration():
 def test_open_arguments_before_network():
     with pytest.raises(ValueError, match="Expected open"):
         bb.context("plus")
+
+
+@pytest.mark.parametrize("invalid_sql", [None, 42])
+def test_non_string_sql(invalid_sql):
     with pytest.raises(TypeError, match="SQL string"):
-        bb.query(None)
+        bb.query(invalid_sql)

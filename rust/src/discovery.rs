@@ -178,7 +178,7 @@ fn fetch(key: &str) -> Result<Vec<u8>, Error> {
             .build()
             .into()
     });
-    let url = format!("{}/{key}", crate::open_url());
+    let url = format!("{}/{key}", crate::OPEN_URL);
     let mut response = HTTP.get(url).call().map_err(|e| match e {
         ureq::Error::StatusCode(404) => Error::DiscoveryUnavailable,
         ureq::Error::StatusCode(code) => Error::Service(code),

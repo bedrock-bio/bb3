@@ -1,4 +1,4 @@
-use bedrock_bio::bindings;
+use bb3::bindings;
 use extendr_api::prelude::*;
 
 #[extendr]
@@ -15,7 +15,7 @@ fn context_json(name: Option<String>) -> List {
 }
 
 extendr_module! {
-    mod bedrockbio;
+    mod bb3;
     fn setup_sql;
     fn context_json;
 }

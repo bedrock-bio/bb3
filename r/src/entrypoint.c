@@ -1,8 +1,7 @@
-#include <R_ext/Rdynload.h>
-#include <R_ext/Visibility.h>
+void R_init_bb3_extendr(void *dll);
+void register_extendr_panic_hook(void);
 
-extern void R_init_bedrockbio_extendr(DllInfo *info);
-
-void attribute_visible R_init_bedrockbio(DllInfo *info) {
-    R_init_bedrockbio_extendr(info);
+void R_init_bb3(void *dll) {
+    register_extendr_panic_hook();
+    R_init_bb3_extendr(dll);
 }

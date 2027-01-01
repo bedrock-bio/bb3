@@ -1,0 +1,41 @@
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-format
+        types_or: [python, pyi]
+        args: [--check, --diff]
+      - id: ruff-check
+        types_or: [python, pyi]
+
+  - repo: https://github.com/posit-dev/air-pre-commit
+    rev: 0.13.0
+    hooks:
+      - id: air-format
+        args: [--check]
+
+  - repo: https://github.com/etiennebacher/jarl-pre-commit
+    rev: 0.7.1
+    hooks:
+      - id: jarl-check
+        files: \.[Rr]$
+
+  - repo: local
+    hooks:
+      - id: rustfmt
+        name: rustfmt
+        language: system
+        entry: rustfmt --edition 2024 --check --config skip_children=true
+        types: [rust]
+        fail_fast: true
+      - id: clippy
+        name: cargo clippy
+        language: system
+        entry: cargo clippy --locked --workspace --all-targets -- -D warnings
+        files: ^((rust|python|r/src/rust)/.*\.rs|((rust|python|r/src/rust)/)?Cargo\.(toml|lock))$
+        pass_filenames: false

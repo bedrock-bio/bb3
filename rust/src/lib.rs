@@ -1,48 +1,31 @@
 #![cfg_attr(feature = "native", doc = include_str!("../README.md"))]
-use std::fmt;
 
-fn open_url() -> String {
-    #[cfg(bb_fixture)]
-    {
-        let port: u16 = std::env::var("BB_TEST_PORT").unwrap().parse().unwrap();
-        format!("http://127.0.0.1:{port}")
-    }
-    #[cfg(not(bb_fixture))]
-    "https://open.bedrock.bio".into()
-}
+const OPEN_URL: &str = "https://open.bedrock.bio";
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, thiserror::Error, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {
+    #[error("Check the DuckDB httpfs, avro and iceberg extension installation")]
     Extension,
+    #[error("Could not configure the private DuckDB database")]
     Initialization,
+    #[error("Could not reach Open. Check your connection and retry")]
     Network,
-    MissingTable,
+    #[error("Could not attach Open. Check your connection and retry")]
+    Attachment,
+    #[error("Open returned HTTP {0}. Retry later")]
     Service(u16),
+    #[error("DuckDB query failed. Check the SQL, table name and connection")]
     Sql,
+    #[error("Expected open, open.namespace or open.namespace.table")]
     InvalidName,
+    #[error("Invalid Open discovery document")]
     InvalidDocument,
+    #[error("Open discovery unavailable. Try querying a known table")]
     DiscoveryUnavailable,
+    #[error("Unknown name in the discovery index")]
     UnknownContext,
 }
-
-impl fmt::Display for Error {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self {
-            Self::Extension => "Check the DuckDB httpfs, avro and iceberg extension installation",
-            Self::Initialization => "Could not configure the private DuckDB database",
-            Self::Network => "Could not reach Open. Check your connection and retry",
-            Self::MissingTable => "Unknown table. Check the qualified table name",
-            Self::Service(code) => return write!(f, "Open returned HTTP {code}. Retry later"),
-            Self::Sql => "DuckDB query failed. Check the SQL, columns and types",
-            Self::InvalidName => "Expected open, open.namespace or open.namespace.table",
-            Self::InvalidDocument => "Invalid Open discovery document",
-            Self::DiscoveryUnavailable => "Open discovery unavailable. Try querying a known table",
-            Self::UnknownContext => "Unknown name in the discovery index",
-        })
-    }
-}
-impl std::error::Error for Error {}
 
 #[cfg(feature = "native")]
 mod native;
