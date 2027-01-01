@@ -1,4 +1,4 @@
-name: ci
+name: bb3
 
 on:
   push:

@@ -21,7 +21,7 @@ env:
 
 jobs:
   lint:
-    name: rust/lint
+    name: lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -37,7 +37,7 @@ jobs:
   build:
     needs: lint
     if: github.event_name != 'push' || github.ref == 'refs/heads/main'
-    name: rust/build
+    name: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -57,7 +57,7 @@ jobs:
   test:
     needs: lint
     if: github.event_name != 'push' || github.ref == 'refs/heads/main'
-    name: rust/test/${{ matrix.os }}/${{ matrix.rust }}
+    name: test/${{ matrix.os }}/${{ matrix.rust }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

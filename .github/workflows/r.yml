@@ -20,7 +20,7 @@ env:
 
 jobs:
   lint:
-    name: r/lint
+    name: lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -38,7 +38,7 @@ jobs:
   build:
     needs: lint
     if: github.event_name != 'push' || github.ref == 'refs/heads/main'
-    name: r/build/${{ matrix.os }}/${{ matrix.r }}
+    name: build/${{ matrix.os }}/${{ matrix.r }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -69,7 +69,7 @@ jobs:
 
   test:
     needs: build
-    name: r/test/${{ matrix.os }}/${{ matrix.r }}
+    name: test/${{ matrix.os }}/${{ matrix.r }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

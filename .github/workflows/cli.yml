@@ -21,7 +21,7 @@ env:
 
 jobs:
   lint:
-    name: cli/lint
+    name: lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -32,7 +32,7 @@ jobs:
   build:
     needs: lint
     if: github.event_name != 'push' || github.ref == 'refs/heads/main'
-    name: cli/build/${{ matrix.os }}
+    name: build/${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

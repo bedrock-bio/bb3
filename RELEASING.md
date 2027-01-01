@@ -33,7 +33,7 @@ Keep unit tests with their packages and artifact checks in the [smoke workflow](
 
 ## Workflows
 
-- [CI](.github/workflows/ci.yml) is the entry point for branch and tag pushes, PRs into main and published releases. After all four interfaces pass on main pushes and releases, CI calls [smoke](.github/workflows/smoke.yml) to check local artifacts, then [publish](.github/workflows/publish.yml) for R2 uploads and [verify](.github/workflows/verify.yml) for hosted installation checks. Run [pypi.yml](.github/workflows/pypi.yml) and [cratesio.yml](.github/workflows/cratesio.yml) manually after publication if needed.
+- [bb3](.github/workflows/bb3.yml) is the entry point for branch and tag pushes, PRs into main and published releases. After all four interfaces pass on main pushes and releases, CI calls [smoke](.github/workflows/smoke.yml) to check local artifacts, then [publish](.github/workflows/publish.yml) for R2 uploads and [verify](.github/workflows/verify.yml) for hosted installation checks. Run [pypi.yml](.github/workflows/pypi.yml) and [cratesio.yml](.github/workflows/cratesio.yml) manually after publication if needed.
 - CI resolves all versions in `version`, then calls the four interface workflows. Interface workflows run lint, builds and package tests. R builds and uploads each binary from `r/` with `R CMD INSTALL --build .` and the artifact action. Each matching test job installs that binary and runs testthat. The publish workflow creates the R repository indexes after the smoke checks pass.
 - The PR suite has 54 checks including validation, four linters, 16 builds and 33 tests. GitHub prefixes each reusable workflow job with its caller.
 - The `tag` ruleset restricts creation of version-like tags to repository administrators. It allows changes and deletions before publication. GitHub’s native release immutability locks the tag and attached assets when a release is published. The ruleset does not restrict who can publish a release against an existing tag.
@@ -41,7 +41,7 @@ Keep unit tests with their packages and artifact checks in the [smoke workflow](
 
 ## Versions and promotion
 
-[Version derivation](.github/workflows/ci.yml#L37) reads the stable target from `workspace.package.version` in the root `Cargo.toml`. CI computes the environment and all package versions once and passes them to the builds and publishers.
+[Version derivation](.github/workflows/bb3.yml#L37) reads the stable target from `workspace.package.version` in the root `Cargo.toml`. CI computes the environment and all package versions once and passes them to the builds and publishers.
 
 The Rust and CLI builds set the workspace version and run `cargo update --workspace` in their checkouts. Python uses `uv version` and R sets `Version` in DESCRIPTION. The CLI and Rust builds share a version.
 
