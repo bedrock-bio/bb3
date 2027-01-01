@@ -22,8 +22,8 @@ Build each distribution once per run. Cargo repackages the crate on publication,
 
 | Interface | Lint | Build | Install checks | Tests |
 |---|---|---|---|---|
-| [Python](.github/workflows/python.yml) | Ruff across the repository | One abi3 wheel and one sdist per OS | Install each wheel and import the native module. Build and install each platform’s own sdist. | Run pytest against both the wheel and the sdist on Python 3.11–3.16 on each OS |
-| [R](.github/workflows/r.yml) | Air and Jarl | 9 platform-specific binaries | Install the local binary, load bb3 and check its version with testthat | Run testthat against each installed build on R 4.5, 4.6 and R-devel on each OS |
+| [Python](.github/workflows/python.yml) | Ruff across the repository | One abi3 wheel and one sdist per OS | Install each wheel and import the native module. Build and install each platform’s own sdist. | Run pytest against both the wheel and the sdist on Python 3.11–3.15 on each OS |
+| [R](.github/workflows/r.yml) | Air and Jarl | 6 platform-specific binaries | Install the local binary, load bb3 and check its version with testthat | Run testthat against each installed build on R 4.5 and 4.6 on each OS |
 | [Rust](.github/workflows/rust.yml) | rustfmt and workspace Clippy | One crate with library and CLI targets | Install the CLI from the extracted crate on each OS outside the checkout and verify its version | Test the checkout with default and bindings-only features on Rust 1.88.0 and stable Rust on each OS. |
 | [CLI](.github/workflows/cli.yml) | ShellCheck for the installer, Rust lint for the binary | Linux and macOS tarballs, Windows ZIP | Extract the build archive and run `bb3 --version` | Run the hosted installer after publication and check the installed version |
 
@@ -35,7 +35,7 @@ Keep unit tests with their packages and artifact checks in the [smoke workflow](
 
 - [bb3](.github/workflows/bb3.yml) is the entry point for branch and tag pushes, PRs into main and published releases. After all four interfaces pass on main pushes and releases, CI calls [smoke](.github/workflows/smoke.yml) to check local artifacts, then [publish](.github/workflows/publish.yml) for R2 uploads and [verify](.github/workflows/verify.yml) for hosted installation checks. Run [pypi.yml](.github/workflows/pypi.yml) and [cratesio.yml](.github/workflows/cratesio.yml) manually after publication if needed.
 - CI resolves all versions in `version`, then calls the four interface workflows. Interface workflows run lint, builds and package tests. R builds and uploads each binary from `r/` with `R CMD INSTALL --build .` and the artifact action. Each matching test job installs that binary and runs testthat. The publish workflow creates the R repository indexes after the smoke checks pass.
-- The PR suite has 54 checks including validation, four linters, 16 builds and 33 tests. GitHub prefixes each reusable workflow job with its caller.
+- The PR suite has 45 checks including validation, four linters, 13 builds and 27 tests. GitHub prefixes each reusable workflow job with its caller.
 - The `tag` ruleset restricts creation of version-like tags to repository administrators. It allows changes and deletions before publication. GitHub’s native release immutability locks the tag and attached assets when a release is published. The ruleset does not restrict who can publish a release against an existing tag.
 - Give builds and tests read-only access. After all interfaces pass, grant each publisher only the credentials it needs. Use pinned provider actions and keep steps unnamed.
 
@@ -94,7 +94,7 @@ Each `publish-latest` job [downloads and promotes](.github/workflows/publish.yml
 
 ### Before the first merge
 
-- On the first PR, verify that GitHub reports all 54 checks required by the main ruleset and that a failing matrix job blocks merging.
+- On the first PR, verify that GitHub reports all 45 checks required by the main ruleset and that a failing matrix job blocks merging.
 - Configure [TestPyPI trusted publishing](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) for `pypi.yml` and the `testpypi` environment. Run it manually on main with the archived dev version.
 
 ### Dev verification
