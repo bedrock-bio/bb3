@@ -31,7 +31,7 @@ env:
 
 jobs:
   cli:
-    name: verify / cli / ${{ matrix.os }}
+    name: verify-cli-${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -49,7 +49,7 @@ jobs:
           [[ "$("$CLI" --version)" == "bb3 $BB3_RUST" ]]
 
   python:
-    name: verify / python / ${{ matrix.os }} / ${{ matrix.dist }}
+    name: verify-python-${{ matrix.os }}-${{ matrix.dist }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -70,7 +70,7 @@ jobs:
           python -c 'import os, bb3; assert bb3.__version__ == os.environ["BB3_PYTHON"]'
 
   r:
-    name: verify / r / ${{ matrix.os }} / ${{ matrix.r }}
+    name: verify-r-${{ matrix.os }}-${{ matrix.r }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -100,7 +100,7 @@ jobs:
           testthat::expect_equal(as.character(packageVersion("bb3")), Sys.getenv("BB3_R"))
 
   rust:
-    name: verify / rust / ${{ matrix.os }}
+    name: verify-rust-${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

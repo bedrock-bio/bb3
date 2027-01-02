@@ -39,3 +39,4 @@ plans/
 /target/
 /python/src/*/_native*.so
 /python/src/*/_native*.pyd
+/r/inst/adbc/

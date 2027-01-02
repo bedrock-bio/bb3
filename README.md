@@ -29,7 +29,7 @@ Use these commands once packages are published.
 
 ### R
 
-Requires R 4.5 or later. Windows currently supports discovery only.
+Requires R 4.5 or later. Windows x64 query support is experimental.
 
 On Apple Silicon or Windows x64, install the binary.
 

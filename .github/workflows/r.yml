@@ -37,7 +37,7 @@ jobs:
 
   build:
     needs: lint
-    name: build / ${{ matrix.os }} / ${{ matrix.r }}
+    name: build-${{ matrix.os }}-${{ matrix.r }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -58,7 +58,15 @@ jobs:
       - if: runner.os == 'Windows'
         run: rustup target add x86_64-pc-windows-gnu
       - shell: Rscript {0}
-        run: desc::desc_set_version(Sys.getenv("BB3_VERSION"))
+        run: |
+          desc::desc_set_version(Sys.getenv("BB3_VERSION"))
+          if (.Platform$OS.type == "windows") {
+            desc::desc_del_dep("duckdb")
+            for (pkg in c("adbi", "adbcdrivermanager")) {
+              desc::desc_del_dep(pkg)
+              desc::desc_set_dep(pkg, "Imports")
+            }
+          }
       - run: R CMD INSTALL --build .
       - shell: Rscript {0}
         run: |
@@ -83,7 +91,7 @@ jobs:
 
   test:
     needs: build
-    name: test / ${{ matrix.os }} / ${{ matrix.r }}
+    name: test-${{ matrix.os }}-${{ matrix.r }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

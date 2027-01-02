@@ -2,8 +2,8 @@ use bb3::bindings;
 use extendr_api::prelude::*;
 
 #[extendr]
-fn setup_sql() -> Vec<String> {
-    bindings::setup_sql().into()
+fn setup_sql() -> String {
+    bindings::setup_sql()
 }
 
 #[extendr]

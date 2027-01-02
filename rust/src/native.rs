@@ -54,10 +54,8 @@ pub fn query(sql: &str) -> Result<QueryResult, Error> {
             Some(db) => db,
             None => {
                 let db = Connection::open_in_memory().map_err(|_| Error::Initialization)?;
-                let [extensions, attach] = attachment::setup_sql();
-                db.execute_batch(&extensions)
-                    .map_err(|_| Error::Extension)?;
-                db.execute_batch(&attach).map_err(|_| Error::Attachment)?;
+                db.execute_batch(&attachment::setup_sql())
+                    .map_err(|_| Error::Attachment)?;
                 root.insert(db)
             }
         };

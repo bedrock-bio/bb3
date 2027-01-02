@@ -54,7 +54,7 @@ jobs:
 
   test:
     needs: lint
-    name: test / ${{ matrix.os }} / ${{ matrix.rust }}
+    name: test-${{ matrix.os }}-${{ matrix.rust }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

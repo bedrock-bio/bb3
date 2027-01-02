@@ -1,7 +1,6 @@
-pub fn setup_sql() -> [String; 2] {
+pub fn setup_sql() -> String {
     let catalog = crate::OPEN_URL;
-    let extensions = "LOAD httpfs; LOAD avro; LOAD iceberg;";
-    let attach = format!(
+    format!(
         "SET GLOBAL enable_global_s3_configuration = false;
     CREATE TEMPORARY SECRET open_files (
         TYPE s3, SCOPE 's3://open/', ENDPOINT 'bedrock.bio',
@@ -11,8 +10,7 @@ pub fn setup_sql() -> [String; 2] {
         TYPE iceberg, ENDPOINT '{catalog}',
         AUTHORIZATION_TYPE 'none', ACCESS_DELEGATION_MODE 'none', READ_ONLY
     );"
-    );
-    [extensions.to_string(), attach]
+    )
 }
 
 #[cfg(test)]
@@ -21,7 +19,8 @@ mod tests {
 
     #[test]
     fn production_settings() {
-        let [_, sql] = setup_sql();
+        let sql = setup_sql();
+        assert!(!sql.contains("LOAD "));
         for value in [
             "SCOPE 's3://open/'",
             "ENDPOINT 'bedrock.bio'",

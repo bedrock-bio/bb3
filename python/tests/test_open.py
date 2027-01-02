@@ -5,8 +5,7 @@ from bb3 import _native
 
 
 def test_open_configuration():
-    extensions, attach = _native.setup_sql()
-    assert "LOAD iceberg" in extensions
+    attach = _native.setup_sql()
     assert "https://open.bedrock.bio" in attach
     assert "READ_ONLY" in attach
     assert "enable_global_s3_configuration = false" in attach
