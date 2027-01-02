@@ -12,15 +12,18 @@ unwieldy tables.
 
 ## Open preview in 0.0.1
 
-These examples use synthetic tables. The live discovery format remains provisional. Run only trusted SELECT statements. SQL runs locally and can access files and the network. Use a single SQL statement for joins. Separate calls return lazy DuckDB relations on independent cursors.
+These examples use synthetic tables. The live discovery format remains provisional. Run only trusted SELECT statements. SQL runs locally and can access files and the network. Calls to `query()` on the same thread share a DuckDB cursor, so you can join their lazy relations before fetching any rows.
 
 ```python
 import bb3 as bb
 
 bb.context("open.example.genes")
 genes = bb.query("SELECT * FROM open.example.genes")
-genes.filter("taxon_id = 9606").select("id").fetchall()
+proteins = bb.query("SELECT * FROM open.example.proteins")
+genes.filter("taxon_id = 9606").join(proteins, "gene_id").select("gene_id").fetchall()
 ```
+
+Create and consume relations on the same thread. Finish or close a streaming result before executing another query on that thread.
 
 Once published to PyPI, install with `pip install bb3`. The prebuilt wheels require no Rust toolchain. Use `pip install --only-binary=bb3 bb3` to prevent a source build.
 
