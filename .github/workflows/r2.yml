@@ -57,7 +57,7 @@ jobs:
         with:
           pattern: '{cli-*,python-*,r-*,rust}'
           path: dist
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         with:
           role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/bb3-${{ env.ENV }}-github-iam-role
           aws-region: ${{ env.AWS_REGION }}
