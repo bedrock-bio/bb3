@@ -31,8 +31,7 @@ jobs:
 
   build:
     needs: lint
-    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
-    name: build/${{ matrix.os }}
+    name: build / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

@@ -29,7 +29,7 @@ env:
 
 jobs:
   cli:
-    name: smoke/cli/${{ matrix.os }}
+    name: smoke / cli / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -50,7 +50,7 @@ jobs:
           fi
 
   python:
-    name: smoke/python/${{ matrix.os }}
+    name: smoke / python / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -70,7 +70,7 @@ jobs:
           done
 
   r:
-    name: smoke/r/${{ matrix.os }}/${{ matrix.r }}
+    name: smoke / r / ${{ matrix.os }} / ${{ matrix.r }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -94,12 +94,13 @@ jobs:
           path: dist/
       - shell: Rscript {0}
         run: |
-          install.packages(Sys.glob("dist/bb3_*"), repos = NULL, type = .Platform$pkgType)
-          library(bb3)
+          binary <- list.files("dist", "^bb3_", recursive = TRUE, full.names = TRUE)
+          install.packages(binary, repos = NULL, type = .Platform$pkgType, lib = tempdir())
+          library(bb3, lib.loc = tempdir())
           testthat::expect_equal(as.character(packageVersion("bb3")), Sys.getenv("BB3_R"))
 
   rust:
-    name: smoke/rust/${{ matrix.os }}
+    name: smoke / rust / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -108,7 +109,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: rust-crate
+          name: rust
           path: dist/
       - run: |
           tar -xzf "dist/bb3-$BB3_RUST.crate" -C "$RUNNER_TEMP"

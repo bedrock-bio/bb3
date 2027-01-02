@@ -1,0 +1,103 @@
+name: r2
+
+on:
+  workflow_call:
+    secrets:
+      AWS_ACCOUNT_ID:
+        required: true
+      AWS_REGION:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
+    inputs:
+      ENV:
+        required: true
+        type: string
+      PKGS:
+        required: true
+        type: string
+      RUST:
+        required: true
+        type: string
+      PYTHON:
+        required: true
+        type: string
+      R:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  ENV: ${{ inputs.ENV }}
+  BB3_RUST: ${{ inputs.RUST }}
+  BB3_PYTHON: ${{ inputs.PYTHON }}
+  BB3_R: ${{ inputs.R }}
+  AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+  AWS_REGION: ${{ secrets.AWS_REGION }}
+  AWS_ENDPOINT_URL_S3: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+  PKGS: ${{ inputs.PKGS }}
+  ARCHIVE: s3://${{ inputs.PKGS }}/archive
+  LATEST: s3://${{ inputs.PKGS }}/latest
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: '{cli-*,python-*,r-*,rust}'
+          path: dist
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/bb3-${{ env.ENV }}-github-iam-role
+          aws-region: ${{ env.AWS_REGION }}
+      - working-directory: dist
+        run: |
+          mkdir cli python
+          mv cli-*/* cli/
+          mv python-*/*.whl python-Linux/*.tar.gz python/
+          cp -R r-*/r .
+      - working-directory: dist
+        run: |
+          KEYS=$(
+            aws secretsmanager get-secret-value \
+            --secret-id "bedrock-bio/bb3/$ENV/publish-r2" \
+            --query SecretString --output text
+          )
+
+          AWS_ACCESS_KEY_ID=$(jq -er '.access_key_id' <<< "$KEYS")
+          AWS_SECRET_ACCESS_KEY=$(jq -er '.secret_access_key' <<< "$KEYS")
+
+          echo "::add-mask::$AWS_ACCESS_KEY_ID"
+          echo "::add-mask::$AWS_SECRET_ACCESS_KEY"
+
+          export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION=auto
+          unset AWS_SESSION_TOKEN
+
+          aws s3 cp cli/ "$ARCHIVE/cli/$BB3_RUST/" --recursive --exclude '*.sha256'
+          aws s3 cp cli/ "$ARCHIVE/cli/$BB3_RUST/" --recursive --exclude '*' --include '*.sha256' --content-type text/plain
+          aws s3 cp python/ "$ARCHIVE/python/$BB3_PYTHON/" --recursive
+          aws s3 cp r/ "$ARCHIVE/r/$BB3_R/" --recursive
+          aws s3 cp "rust/bb3-$BB3_RUST.crate" "$ARCHIVE/rust/$BB3_RUST/"
+
+          aws configure set default.s3.multipart_threshold 1024MB
+          aws s3 sync "$ARCHIVE/cli/$BB3_RUST/" "$LATEST/cli/" --delete
+          aws s3 sync "$ARCHIVE/python/$BB3_PYTHON/" "$LATEST/python/" --delete
+          aws s3 sync "$ARCHIVE/r/$BB3_R/" "$LATEST/r/" --delete
+          aws s3 sync "$ARCHIVE/rust/$BB3_RUST/" "$LATEST/rust/" --delete
+
+          sed -i "s|https://pkgs.bedrock.bio|https://$PKGS.bedrock.bio|g" ../install.sh
+          sed -i "s|https://pkgs.bedrock.bio|https://$PKGS.bedrock.bio|g" ../install.ps1
+
+          aws s3 cp ../install.sh "s3://$PKGS/install.sh" --content-type text/plain
+          aws s3 cp ../install.ps1 "s3://$PKGS/install.ps1" --content-type text/plain

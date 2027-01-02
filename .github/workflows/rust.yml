@@ -29,15 +29,12 @@ jobs:
           persist-credentials: false
       - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
-      - working-directory: .
-        run: |
-          shopt -s globstar
-          rustfmt --edition 2024 --check ./**/*.rs
+      - run: |
+          cargo fmt --all --check
           cargo clippy --locked --workspace --all-targets -- -D warnings
 
   build:
     needs: lint
-    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     name: build
     runs-on: ubuntu-latest
     steps:
@@ -51,14 +48,13 @@ jobs:
       - run: cargo +"$RUST_VERSION" package --locked --no-verify --allow-dirty
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: rust-crate
+          name: rust
           path: target/package/bb3-${{ env.BB3_VERSION }}.crate
           if-no-files-found: error
 
   test:
     needs: lint
-    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
-    name: test/${{ matrix.os }}/${{ matrix.rust }}
+    name: test / ${{ matrix.os }} / ${{ matrix.rust }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

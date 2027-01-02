@@ -5,7 +5,7 @@
     $repo = 'https://pkgs.bedrock.bio'
     if ($env:BB3_REPOSITORY) { $repo = $env:BB3_REPOSITORY }
     $version = $env:BB3_VERSION
-    $base = "$repo/cli"
+    $base = "$repo/latest/cli"
     if ($version) { $base = "$repo/archive/cli/$version" }
     if ($version -and $version -cnotmatch '^\d+\.\d+\.\d+(-(dev|rc)\.\d+)?$') { throw "Invalid bb3 version: $version" }
 

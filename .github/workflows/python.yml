@@ -39,8 +39,7 @@ jobs:
 
   build:
     needs: lint
-    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
-    name: build/${{ matrix.os }}
+    name: build / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -67,7 +66,7 @@ jobs:
 
   test:
     needs: build
-    name: test/${{ matrix.os }}/${{ matrix.python }}
+    name: test / ${{ matrix.os }} / ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

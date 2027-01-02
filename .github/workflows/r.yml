@@ -37,8 +37,7 @@ jobs:
 
   build:
     needs: lint
-    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
-    name: build/${{ matrix.os }}/${{ matrix.r }}
+    name: build / ${{ matrix.os }} / ${{ matrix.r }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -61,15 +60,30 @@ jobs:
       - shell: Rscript {0}
         run: desc::desc_set_version(Sys.getenv("BB3_VERSION"))
       - run: R CMD INSTALL --build .
+      - shell: Rscript {0}
+        run: |
+          type <- .Platform$pkgType
+          dist <- "dist/r"
+
+          if (type == "source") {
+            dist <- file.path(dist, "linux-x86_64", getRversion()[, 1:2])
+          }
+
+          dist <- contrib.url(dist, type = type)
+          dir.create(dist, recursive = TRUE)
+          file.copy(Sys.glob("bb3_*"), dist)
+
+          if (startsWith(type, "mac.binary")) type <- "mac.binary"
+          tools::write_PACKAGES(dist, type = type)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: r-${{ runner.os }}-${{ matrix.r }}
-          path: r/bb3_*
+          path: r/dist/
           if-no-files-found: error
 
   test:
     needs: build
-    name: test/${{ matrix.os }}/${{ matrix.r }}
+    name: test / ${{ matrix.os }} / ${{ matrix.r }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -93,5 +107,7 @@ jobs:
           path: r/dist
       - shell: Rscript {0}
         run: |
-          install.packages(Sys.glob("dist/bb3_*"), repos = NULL, type = .Platform$pkgType)
+          binary <- list.files("dist", "^bb3_", recursive = TRUE, full.names = TRUE)
+          install.packages(binary, repos = NULL, type = .Platform$pkgType, lib = tempdir())
+          library(bb3, lib.loc = tempdir())
           testthat::test_dir("tests/testthat", package = "bb3")

@@ -22,7 +22,7 @@ root="$HOME/.bb3"
 mkdir -p "$root"
 tmp=$(mktemp -d "$root/install.XXXXXX")
 trap 'rm -rf "$tmp"' 0
-url="$repo/cli/$archive"
+url="$repo/latest/cli/$archive"
 if [ -n "$version" ]; then url="$repo/archive/cli/$version/$archive"; fi
 curl -fsSL "$url" -o "$tmp/$archive"
 expected=$(curl -fsSL "$url.sha256")

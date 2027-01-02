@@ -34,12 +34,12 @@ Requires R 4.5 or later. Windows currently supports discovery only.
 On Apple Silicon or Windows x64, install the binary.
 
 ```r
-install.packages("bb3", repos = c("https://pkgs.bedrock.bio/r", "https://cloud.r-project.org"), type = "binary")
+install.packages("bb3", repos = c("https://pkgs.bedrock.bio/latest/r", "https://cloud.r-project.org"), type = "binary")
 ```
 
 On Linux x64, select the build for your R version.
 
 ```r
-repo <- paste0("https://pkgs.bedrock.bio/r/linux-x86_64/", getRversion()[, 1:2])
+repo <- paste0("https://pkgs.bedrock.bio/latest/r/linux-x86_64/", getRversion()[, 1:2])
 install.packages("bb3", repos = c(repo, "https://cloud.r-project.org"))
 ```
