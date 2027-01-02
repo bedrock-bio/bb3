@@ -1,0 +1,23 @@
+TARGET = $(subst 64,x86_64,$(subst 32,i686,$(WIN)))-pc-windows-gnu
+
+TARGET_DIR = ../build/target
+LIBDIR = $(TARGET_DIR)/$(TARGET)/@LIBDIR@
+STATLIB = $(LIBDIR)/libbb3_r.a
+PKG_LIBS = -L$(LIBDIR) -lbb3_r -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll -ldbghelp -lsynchronization
+
+all: $(SHLIB)
+
+.PHONY: $(STATLIB)
+
+$(SHLIB): $(STATLIB)
+
+$(STATLIB):
+	mkdir -p $(TARGET_DIR)/libgcc_mock
+	touch $(TARGET_DIR)/libgcc_mock/libgcc_eh.a
+	export PATH="$(PATH):$(HOME)/.cargo/bin" && \
+	export LIBRARY_PATH="$(LIBRARY_PATH);$(CURDIR)/$(TARGET_DIR)/libgcc_mock" && \
+	cargo build --locked --lib --bin document @PROFILE@ --manifest-path=rust/Cargo.toml --target-dir="$(TARGET_DIR)" --target=$(TARGET)
+	$(LIBDIR)/document.exe
+
+clean:
+	rm -Rf $(SHLIB) $(OBJECTS) $(TARGET_DIR)

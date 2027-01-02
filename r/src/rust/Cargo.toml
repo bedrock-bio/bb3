@@ -1,0 +1,18 @@
+[package]
+name = "bb3-r"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["rlib", "staticlib"]
+
+[[bin]]
+name = "document"
+path = "document.rs"
+
+[dependencies]
+bb3 = { path = "../../../rust", default-features = false, features = ["bindings"] }
+extendr-api = "0.9"

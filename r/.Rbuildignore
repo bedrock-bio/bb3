@@ -1,0 +1,4 @@
+^LICENSE\.md$
+^\.ruff_cache$
+^build$
+^src/Makevars(\.win)?$

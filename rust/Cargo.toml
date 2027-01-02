@@ -1,0 +1,31 @@
+[package]
+workspace = ".."
+name = "bb3"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Discover and query Bedrock Bio Open tables with local DuckDB"
+repository = "https://github.com/bedrock-bio/bb3"
+license.workspace = true
+
+[[bin]]
+name = "bb3"
+path = "src/main.rs"
+required-features = ["cli"]
+
+[features]
+default = ["cli"]
+cli = ["native", "dep:arrow-cast", "dep:arrow-schema", "dep:clap"]
+bindings = []
+native = ["dep:duckdb", "dep:self_cell"]
+
+[dependencies]
+arrow-cast = { version = "60.2", optional = true }
+arrow-schema = { version = "60.2", optional = true }
+clap = { version = "4", features = ["derive"], optional = true }
+duckdb = { version = "=1.20001.0", features = ["bundled", "parquet", "json"], optional = true }
+self_cell = { version = "1", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+ureq = "3.6"

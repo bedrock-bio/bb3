@@ -1,0 +1,41 @@
+.DS_Store
+.Rhistory
+.RData
+.Renviron
+
+.env
+.env.*
+!.env.example
+.aws/
+.pypirc
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# R CMD check leftovers
+*.Rcheck/
+..Rcheck/
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.Rproj.user
+
+# Local-only (not for the public repo)
+.codex/
+.claude/
+CLAUDE.md
+plans/
+
+/target/
+/python/src/*/_native*.so
+/python/src/*/_native*.pyd

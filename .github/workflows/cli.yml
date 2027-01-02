@@ -1,0 +1,74 @@
+name: cli
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: rust
+
+env:
+  BB3_VERSION: ${{ inputs.version }}
+  RUST_VERSION: 1.88.0
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: shellcheck ../install.sh
+
+  build:
+    needs: lint
+    name: build / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, platform: linux-amd64, binary: bb3}
+          - {os: macos-latest, platform: macos-arm64, binary: bb3}
+          - {os: windows-latest, platform: windows-amd64, binary: bb3.exe}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - run: |
+          sed -i.bak "/^\[workspace\.package\]/,/^\[/s/^version = .*/version = \"$BB3_VERSION\"/" ../Cargo.toml
+
+          cargo update --workspace
+          cargo build --locked --release --bin bb3
+
+          mkdir bundle dist
+          cp ../target/release/${{ matrix.binary }} ../LICENSE ../LICENSE.duckdb bundle/
+      - if: runner.os != 'Windows'
+        run: |
+          archive="dist/bb3-${{ matrix.platform }}.tar.gz"
+          tar -czf "$archive" -C bundle .
+          shasum -a 256 "$archive" | cut -d' ' -f1 > "$archive.sha256"
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $archive = "dist/bb3-${{ matrix.platform }}.zip"
+          Compress-Archive bundle/* $archive
+          (Get-FileHash $archive).Hash | Set-Content "$archive.sha256" -Encoding ascii
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cli-${{ runner.os }}
+          path: rust/dist/
+          if-no-files-found: error

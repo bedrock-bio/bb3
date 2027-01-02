@@ -1,0 +1,17 @@
+[package]
+name = "bb3-py"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Native Open metadata and configuration for bb3"
+
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+path = "rust/lib.rs"
+
+[dependencies]
+bb3 = { path = "../rust", default-features = false, features = ["bindings"] }
+pyo3 = { version = "0.30", features = ["abi3-py311"] }
