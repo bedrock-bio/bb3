@@ -5,8 +5,6 @@ const OPEN_URL: &str = "https://open.bedrock.bio";
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {
-    #[error("Check the DuckDB httpfs, avro and iceberg extension installation")]
-    Extension,
     #[error("Could not configure the private DuckDB database")]
     Initialization,
     #[error("Could not reach Open. Check your connection and retry")]

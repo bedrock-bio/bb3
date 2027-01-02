@@ -24,7 +24,7 @@ bb3::query("SELECT * FROM open.example.genes") |>
 
 ## Install a binary
 
-Once published, use the [R installation commands](https://github.com/bedrock-bio/bb3#r) for Windows x64, macOS ARM64 or Linux x64. These builds include the compiled Rust code. On Windows and macOS, CRAN provides [DuckDB 2.0 or later](https://cran.r-project.org/package=duckdb) binaries for R 4.5 and 4.6. On Linux, the native archive requires an environment compatible with the Ubuntu build runner.
+Once published, use the [R installation commands](https://github.com/bedrock-bio/bb3#r) for Windows x64, macOS ARM64 or Linux x64. These builds include the compiled Rust code. The Windows x64 binary includes DuckDB 2.0.1 and uses ADBC for experimental query support. On Linux, the native archive requires an environment compatible with the Ubuntu build runner.
 
 ## Build from a checkout
 
@@ -34,9 +34,9 @@ Use R 4.5 or later, a C compiler, and rustc and Cargo 1.88.0 or newer. Install t
 install.packages(c("DBI", "dbplyr", "dplyr", "duckdb", "jsonlite"))
 ```
 
-The extendr binding compiles the shared Rust core with native DuckDB disabled. DBI runs queries through the R duckdb package.
+The extendr binding compiles the shared Rust core with native DuckDB disabled. On macOS and Linux, DBI runs queries through the R duckdb package.
 
-On Windows x64, install [Rtools](https://cran.r-project.org/bin/windows/Rtools/) for your R version and run `rustup target add x86_64-pc-windows-gnu`. Discovery via `context()` is available. Queries require signed Avro and Iceberg extensions for `windows_amd64_mingw`, which were unavailable for DuckDB 2.0.1 when checked.
+On Windows x64, install [Rtools](https://cran.r-project.org/bin/windows/Rtools/) for your R version and run `rustup target add x86_64-pc-windows-gnu`. Also run `install.packages(c("adbi", "adbcdrivermanager"))` for a source build. The build verifies and bundles the official DuckDB MSVC DLL so DuckDB can load the Windows Avro and Iceberg extensions. The published binary declares the ADBC packages as dependencies.
 
 Run from the repository root with the full checkout. The R binding shares the root Cargo workspace and lockfile with Python and the Rust core.
 

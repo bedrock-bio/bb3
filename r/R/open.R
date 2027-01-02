@@ -14,6 +14,29 @@ context <- function(name = NULL) {
   jsonlite::fromJSON(response$json, simplifyVector = FALSE)
 }
 
+connect_duckdb <- function(home) {
+  if (.Platform$OS.type == "windows") {
+    dll <- system.file(
+      "adbc",
+      "bb3_duckdb.dll",
+      package = "bb3",
+      mustWork = TRUE
+    )
+    driver <- adbcdrivermanager::adbc_driver(
+      dll,
+      entrypoint = "duckdb_adbc_init"
+    )
+    dir.create(home, recursive = TRUE, showWarnings = FALSE)
+    return(DBI::dbConnect(
+      adbi::adbi(driver),
+      bigint = "numeric",
+      extension_directory = home
+    ))
+  }
+
+  DBI::dbConnect(duckdb::duckdb(home = home))
+}
+
 query <- function(sql) {
   if (!is.character(sql) || length(sql) != 1L || is.na(sql)) {
     stop("sql must be a single string", call. = FALSE)
@@ -22,17 +45,16 @@ query <- function(sql) {
   con <- state$con
   if (is.null(con)) {
     home <- file.path(tools::R_user_dir("bb3", "cache"), "open")
-    con <- DBI::dbConnect(duckdb::duckdb(home = home))
+    con <- connect_duckdb(home)
     on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
-    setup <- setup_sql()
-    message <- "Check the DuckDB httpfs, avro and iceberg extensions"
     tryCatch(
-      {
-        DBI::dbExecute(con, setup[[1]])
-        message <- "Could not attach Open. Check your connection and retry"
-        DBI::dbExecute(con, setup[[2]])
-      },
-      error = function(e) stop(message, call. = FALSE)
+      DBI::dbExecute(con, setup_sql()),
+      error = function(e) {
+        stop(
+          "Could not attach Open. Check your connection and retry",
+          call. = FALSE
+        )
+      }
     )
     state$con <- con
     on.exit(NULL)

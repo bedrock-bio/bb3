@@ -25,15 +25,13 @@ def query(sql: str) -> duckdb.DuckDBPyRelation:
     with _lock:
         if _database is None:
             db = duckdb.connect()
-            extensions, attach = _native.setup_sql()
-            message = "Check the DuckDB httpfs, avro and iceberg extension installation"
             try:
-                db.execute(extensions)
-                message = "Could not attach Open. Check your connection and retry"
-                db.execute(attach)
+                db.execute(_native.setup_sql())
             except duckdb.Error:
                 db.close()
-                raise duckdb.IOException(message) from None
+                raise duckdb.IOException(
+                    "Could not attach Open. Check your connection and retry"
+                ) from None
             _database = db
 
     return _database.cursor().sql("FROM query(?)", params=[sql])

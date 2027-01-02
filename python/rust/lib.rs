@@ -6,8 +6,8 @@ mod _native {
     use super::*;
 
     #[pyfunction]
-    fn setup_sql() -> Vec<String> {
-        bindings::setup_sql().into()
+    fn setup_sql() -> String {
+        bindings::setup_sql()
     }
 
     #[pyfunction]
